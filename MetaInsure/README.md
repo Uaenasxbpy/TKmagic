@@ -166,7 +166,7 @@ docker compose logs --tail=100 product-config-center
 | Chrome 端到端 | 公众号京东支付、H5 银行绑卡支付均从试算页面完成投保并生成保单。页面显示验签通过及成功审计，390px 窄屏无横向溢出。 |
 | Newman | 23 个 Collection 请求定义，本轮含轮询共执行 61 次请求，80 项断言全部通过。运行入口与报告位置见 [Newman 运行说明](ci-regression-tests/README.md)。 |
 
-GitHub Actions 工作流在 push 和 pull request 时运行。各回归命令在 MetaInsure 目录下执行。[ci-regression.yml](../.github/workflows/ci-regression.yml)
+GitHub Actions 工作流在 push 和 pull request 时运行，通过仓库根目录启动 Compose，并调用 MetaInsure 的回归脚本。[ci-regression.yml](../.github/workflows/ci-regression.yml)
 
 ### 阶段 2 验收记录（2026-12-02）
 

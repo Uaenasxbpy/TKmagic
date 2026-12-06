@@ -1,0 +1,3 @@
+name: metainsure-phase3
+include:
+  - MetaInsure/docker-compose.yml
