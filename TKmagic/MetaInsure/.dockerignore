@@ -1,0 +1,9 @@
+.git
+**/target
+**/dist
+**/node_modules
+**/__pycache__
+ci-regression-tests/reports
+.idea
+*.log
+.env

@@ -1,0 +1,730 @@
+{
+  "info": {
+    "name": "MetaInsure · 四端投保与聚合支付回归",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "使用演示产品和测试身份，在 Compose 网络中运行。轮询节点带上限。"
+  },
+  "item": [
+    {
+      "name": "NORMAL 模式",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{mockUrl}}/mock/admin/fault-mode",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"mode\": \"NORMAL\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"网关模式已切换\", () => { pm.response.to.have.status(200); pm.expect(pm.response.json().mode).to.eql(\"NORMAL\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "医疗险发布",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/products/configs/publish",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"productCode\": \"{{medCode}}\",\n  \"productName\": \"标品百万医疗险\",\n  \"version\": 1,\n  \"uiFields\": [\n    {\n      \"fieldKey\": \"insuredAge\",\n      \"label\": \"被保险人周岁\",\n      \"componentType\": \"NUMBER\",\n      \"required\": true,\n      \"terminals\": [\n        \"APP\",\n        \"H5\",\n        \"MINI_APP\",\n        \"WECHAT_OFFICIAL\"\n      ]\n    },\n    {\n      \"fieldKey\": \"idCard\",\n      \"label\": \"被保险人身份证号\",\n      \"componentType\": \"INPUT\",\n      \"required\": true,\n      \"terminals\": [\n        \"APP\",\n        \"H5\",\n        \"MINI_APP\",\n        \"WECHAT_OFFICIAL\"\n      ]\n    },\n    {\n      \"fieldKey\": \"coverageAmount\",\n      \"label\": \"保障额度（元）\",\n      \"componentType\": \"SELECT\",\n      \"required\": true,\n      \"terminals\": [\n        \"APP\",\n        \"H5\",\n        \"MINI_APP\",\n        \"WECHAT_OFFICIAL\"\n      ],\n      \"options\": [\n        {\n          \"value\": 1000000,\n          \"label\": \"100 万元\"\n        },\n        {\n          \"value\": 2000000,\n          \"label\": \"200 万元\"\n        },\n        {\n          \"value\": 3000000,\n          \"label\": \"300 万元\"\n        }\n      ]\n    },\n    {\n      \"fieldKey\": \"hasSocialSecurity\",\n      \"label\": \"是否参加基本医保\",\n      \"componentType\": \"SELECT\",\n      \"required\": true,\n      \"terminals\": [\n        \"APP\",\n        \"H5\",\n        \"MINI_APP\",\n        \"WECHAT_OFFICIAL\"\n      ],\n      \"options\": [\n        {\n          \"value\": true,\n          \"label\": \"有社保\"\n        },\n        {\n          \"value\": false,\n          \"label\": \"无社保\"\n        }\n      ]\n    },\n    {\n      \"fieldKey\": \"deliveryEmail\",\n      \"label\": \"电子保单接收邮箱\",\n      \"componentType\": \"INPUT\",\n      \"required\": false,\n      \"terminals\": [\n        \"APP\",\n        \"H5\"\n      ]\n    }\n  ],\n  \"validators\": [\n    {\n      \"fieldKey\": \"insuredAge\",\n      \"ruleType\": \"REQUIRED\",\n      \"params\": {},\n      \"errorMsg\": \"请填写被保险人周岁\"\n    },\n    {\n      \"fieldKey\": \"insuredAge\",\n      \"ruleType\": \"RANGE\",\n      \"params\": {\n        \"min\": 0,\n        \"max\": 60\n      },\n      \"errorMsg\": \"被保险人年龄须为 0 至 60 周岁\"\n    },\n    {\n      \"fieldKey\": \"idCard\",\n      \"ruleType\": \"REQUIRED\",\n      \"params\": {},\n      \"errorMsg\": \"请填写被保险人身份证号\"\n    },\n    {\n      \"fieldKey\": \"idCard\",\n      \"ruleType\": \"ID_CARD_FORMAT\",\n      \"params\": {},\n      \"errorMsg\": \"请输入有效的 18 位身份证号\"\n    },\n    {\n      \"fieldKey\": \"coverageAmount\",\n      \"ruleType\": \"ENUM_IN\",\n      \"params\": {\n        \"allowed\": [\n          1000000,\n          2000000,\n          3000000\n        ]\n      },\n      \"errorMsg\": \"保障额度须为 100 万、200 万或 300 万元\"\n    },\n    {\n      \"fieldKey\": \"hasSocialSecurity\",\n      \"ruleType\": \"REQUIRED\",\n      \"params\": {},\n      \"errorMsg\": \"请选择是否参加基本医保\"\n    }\n  ],\n  \"rateConfig\": {\n    \"baseFactorTable\": {\n      \"tableCode\": \"RATE_TABLE_MED_2025\",\n      \"factorField\": \"insuredAge\",\n      \"bands\": [\n        {\n          \"min\": 0,\n          \"max\": 17,\n          \"key\": \"AGE_0_17\"\n        },\n        {\n          \"min\": 18,\n          \"max\": 40,\n          \"key\": \"AGE_18_40\"\n        },\n        {\n          \"min\": 41,\n          \"max\": 60,\n          \"key\": \"AGE_41_60\"\n        }\n      ]\n    },\n    \"formula\": \"baseRate * (hasSocialSecurity ? 1.0 : 1.8) * (coverageAmount / 1000000)\",\n    \"defaultRate\": 220\n  },\n  \"downstreamMapping\": {\n    \"UNDERWRITING\": {\n      \"insuredAge\": \"insured_age\",\n      \"idCard\": \"id_card\",\n      \"hasSocialSecurity\": \"basic_medical_insurance\"\n    },\n    \"POLICY\": {\n      \"coverageAmount\": \"sum_insured\"\n    },\n    \"underwriteSystem\": {\n      \"insuredAge\": \"insured_age\",\n      \"idCard\": \"id_card\",\n      \"hasSocialSecurity\": \"basic_medical_insurance\",\n      \"orderNo\": \"application_ref\",\n      \"productCode\": \"plan_code\",\n      \"coverageAmount\": \"sum_assured\",\n      \"premium\": \"quoted_premium\",\n      \"insuredName\": \"applicant_name\"\n    },\n    \"policySystem\": {\n      \"coverageAmount\": \"sum_insured\",\n      \"orderNo\": \"application_ref\",\n      \"underwriteNo\": \"approval_ref\",\n      \"productCode\": \"plan_code\",\n      \"premium\": \"collected_premium\",\n      \"insuredName\": \"insured_name\"\n    }\n  },\n  \"customExtHooks\": []\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const id = pm.variables.replaceIn(\"{{$guid}}\").slice(0, 8);",
+              "pm.collectionVariables.set(\"medCode\",\"CI_MED_\"+id);",
+              "pm.collectionVariables.set(\"accCode\",\"CI_ACC_\"+id);",
+              "pm.collectionVariables.set(\"user\",\"ci-\"+id);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 成功并返回统一响应\", () => { pm.response.to.have.status(200); pm.expect(pm.response.json().code).to.eql(0); });",
+              "const d = pm.response.json().data;",
+              "pm.test(\"新发布版本\", () => { pm.expect(d.version).to.eql(1); pm.expect(d.productCode).to.eql(pm.collectionVariables.get(\"medCode\")); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "意外险发布",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/products/configs/publish",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"productCode\": \"{{accCode}}\",\n  \"productName\": \"特品综合意外险\",\n  \"version\": 1,\n  \"uiFields\": [\n    {\n      \"fieldKey\": \"insuredAge\",\n      \"label\": \"被保险人周岁\",\n      \"componentType\": \"NUMBER\",\n      \"required\": true,\n      \"terminals\": [\n        \"APP\",\n        \"H5\",\n        \"MINI_APP\",\n        \"WECHAT_OFFICIAL\"\n      ]\n    },\n    {\n      \"fieldKey\": \"coverageAmount\",\n      \"label\": \"意外身故保额（元）\",\n      \"componentType\": \"NUMBER\",\n      \"required\": true,\n      \"terminals\": [\n        \"APP\",\n        \"H5\",\n        \"MINI_APP\",\n        \"WECHAT_OFFICIAL\"\n      ]\n    },\n    {\n      \"fieldKey\": \"occupationClass\",\n      \"label\": \"职业类别\",\n      \"componentType\": \"SELECT\",\n      \"required\": true,\n      \"terminals\": [\n        \"APP\",\n        \"H5\",\n        \"MINI_APP\",\n        \"WECHAT_OFFICIAL\"\n      ],\n      \"options\": [\n        {\n          \"value\": 1,\n          \"label\": \"1 类职业\"\n        },\n        {\n          \"value\": 2,\n          \"label\": \"2 类职业\"\n        },\n        {\n          \"value\": 3,\n          \"label\": \"3 类职业\"\n        },\n        {\n          \"value\": 4,\n          \"label\": \"4 类职业\"\n        },\n        {\n          \"value\": 5,\n          \"label\": \"5 类职业\"\n        },\n        {\n          \"value\": 6,\n          \"label\": \"6 类职业\"\n        }\n      ]\n    },\n    {\n      \"fieldKey\": \"familyCount\",\n      \"label\": \"家庭投保人数\",\n      \"componentType\": \"NUMBER\",\n      \"required\": false,\n      \"terminals\": [\n        \"APP\",\n        \"H5\",\n        \"MINI_APP\",\n        \"WECHAT_OFFICIAL\"\n      ]\n    },\n    {\n      \"fieldKey\": \"deliveryEmail\",\n      \"label\": \"电子保单接收邮箱\",\n      \"componentType\": \"INPUT\",\n      \"required\": false,\n      \"terminals\": [\n        \"APP\",\n        \"H5\"\n      ]\n    }\n  ],\n  \"validators\": [\n    {\n      \"fieldKey\": \"insuredAge\",\n      \"ruleType\": \"REQUIRED\",\n      \"params\": {},\n      \"errorMsg\": \"请填写被保险人周岁\"\n    },\n    {\n      \"fieldKey\": \"insuredAge\",\n      \"ruleType\": \"RANGE\",\n      \"params\": {\n        \"min\": 0,\n        \"max\": 65\n      },\n      \"errorMsg\": \"被保险人年龄须为 0 至 65 周岁\"\n    },\n    {\n      \"fieldKey\": \"occupationClass\",\n      \"ruleType\": \"REQUIRED\",\n      \"params\": {},\n      \"errorMsg\": \"请选择职业类别\"\n    },\n    {\n      \"fieldKey\": \"occupationClass\",\n      \"ruleType\": \"RANGE\",\n      \"params\": {\n        \"min\": 1,\n        \"max\": 6\n      },\n      \"errorMsg\": \"职业类别须为 1 至 6 类\"\n    },\n    {\n      \"fieldKey\": \"coverageAmount\",\n      \"ruleType\": \"REQUIRED\",\n      \"params\": {},\n      \"errorMsg\": \"请填写意外身故保额\"\n    },\n    {\n      \"fieldKey\": \"coverageAmount\",\n      \"ruleType\": \"RANGE\",\n      \"params\": {\n        \"min\": 10000,\n        \"max\": 3000000\n      },\n      \"errorMsg\": \"意外身故保额须为 1 万至 300 万元\"\n    }\n  ],\n  \"rateConfig\": {\n    \"baseFactorTable\": {\n      \"tableCode\": \"RATE_TABLE_ACC_2025\",\n      \"factorField\": \"occupationClass\",\n      \"bands\": [\n        {\n          \"min\": 1,\n          \"max\": 1,\n          \"key\": \"JOB_CLASS_1\"\n        },\n        {\n          \"min\": 2,\n          \"max\": 2,\n          \"key\": \"JOB_CLASS_2\"\n        },\n        {\n          \"min\": 3,\n          \"max\": 3,\n          \"key\": \"JOB_CLASS_3\"\n        },\n        {\n          \"min\": 4,\n          \"max\": 4,\n          \"key\": \"JOB_CLASS_4\"\n        },\n        {\n          \"min\": 5,\n          \"max\": 5,\n          \"key\": \"JOB_CLASS_5\"\n        },\n        {\n          \"min\": 6,\n          \"max\": 6,\n          \"key\": \"JOB_CLASS_6\"\n        }\n      ]\n    },\n    \"formula\": \"baseRate * (coverageAmount / 100000)\",\n    \"defaultRate\": 50\n  },\n  \"downstreamMapping\": {\n    \"UNDERWRITING\": {\n      \"insuredAge\": \"insured_age\",\n      \"occupationClass\": \"occupation_class\"\n    },\n    \"POLICY\": {\n      \"coverageAmount\": \"accident_sum_insured\"\n    },\n    \"underwriteSystem\": {\n      \"insuredAge\": \"insured_age\",\n      \"occupationClass\": \"occupation_class\",\n      \"orderNo\": \"application_ref\",\n      \"productCode\": \"plan_code\",\n      \"coverageAmount\": \"sum_assured\",\n      \"premium\": \"quoted_premium\",\n      \"insuredName\": \"applicant_name\"\n    },\n    \"policySystem\": {\n      \"coverageAmount\": \"accident_sum_insured\",\n      \"orderNo\": \"application_ref\",\n      \"underwriteNo\": \"approval_ref\",\n      \"productCode\": \"plan_code\",\n      \"premium\": \"collected_premium\",\n      \"insuredName\": \"insured_name\"\n    }\n  },\n  \"customExtHooks\": [\n    \"HIGH_RISK_JOB_CHECK\",\n    \"MINOR_AMOUNT_LIMIT\",\n    \"FAMILY_DISCOUNT_EXT\"\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 成功并返回统一响应\", () => { pm.response.to.have.status(200); pm.expect(pm.response.json().code).to.eql(0); });",
+              "const d = pm.response.json().data;",
+              "pm.test(\"新发布版本\", () => { pm.expect(d.version).to.eql(1); pm.expect(d.productCode).to.eql(pm.collectionVariables.get(\"accCode\")); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "APP 表单",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Terminal",
+            "value": "APP"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/insure/products/{{accCode}}/form"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 成功并返回统一响应\", () => { pm.response.to.have.status(200); pm.expect(pm.response.json().code).to.eql(0); });",
+              "const d = pm.response.json().data;",
+              "pm.test(\"按端返回组件与可见字段\", () => { pm.expect(d.terminal).to.eql(\"APP\"); pm.expect(d.amountUnit).to.eql(\"元\"); pm.expect(d.uiFields.length).to.be.greaterThan(0); pm.expect(d.uiFields.every(x=>x.componentId.startsWith(\"native-\"))).to.eql(true); pm.expect(d.uiFields.some(x=>x.fieldKey===\"deliveryEmail\")).to.eql(true); pm.expect(Boolean(d.authorizationHint)).to.eql(false); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "H5 表单",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Terminal",
+            "value": "H5"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/insure/products/{{accCode}}/form"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 成功并返回统一响应\", () => { pm.response.to.have.status(200); pm.expect(pm.response.json().code).to.eql(0); });",
+              "const d = pm.response.json().data;",
+              "pm.test(\"按端返回组件与可见字段\", () => { pm.expect(d.terminal).to.eql(\"H5\"); pm.expect(d.amountUnit).to.eql(\"元\"); pm.expect(d.uiFields.length).to.be.greaterThan(0); pm.expect(d.uiFields.every(x=>x.componentId.startsWith(\"html-\"))).to.eql(true); pm.expect(d.uiFields.some(x=>x.fieldKey===\"deliveryEmail\")).to.eql(true); pm.expect(Boolean(d.authorizationHint)).to.eql(false); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "MINI_APP 表单",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Terminal",
+            "value": "MINI_APP"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/insure/products/{{accCode}}/form"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 成功并返回统一响应\", () => { pm.response.to.have.status(200); pm.expect(pm.response.json().code).to.eql(0); });",
+              "const d = pm.response.json().data;",
+              "pm.test(\"按端返回组件与可见字段\", () => { pm.expect(d.terminal).to.eql(\"MINI_APP\"); pm.expect(d.amountUnit).to.eql(\"元\"); pm.expect(d.uiFields.length).to.be.greaterThan(0); pm.expect(d.uiFields.every(x=>x.componentId.startsWith(\"wx-\"))).to.eql(true); pm.expect(d.uiFields.some(x=>x.fieldKey===\"deliveryEmail\")).to.eql(false); pm.expect(Boolean(d.authorizationHint)).to.eql(true); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "WECHAT_OFFICIAL 表单",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Terminal",
+            "value": "WECHAT_OFFICIAL"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/insure/products/{{accCode}}/form"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 成功并返回统一响应\", () => { pm.response.to.have.status(200); pm.expect(pm.response.json().code).to.eql(0); });",
+              "const d = pm.response.json().data;",
+              "pm.test(\"按端返回组件与可见字段\", () => { pm.expect(d.terminal).to.eql(\"WECHAT_OFFICIAL\"); pm.expect(d.amountUnit).to.eql(\"元\"); pm.expect(d.uiFields.length).to.be.greaterThan(0); pm.expect(d.uiFields.every(x=>x.componentId.startsWith(\"wechat-\"))).to.eql(true); pm.expect(d.uiFields.some(x=>x.fieldKey===\"deliveryEmail\")).to.eql(false); pm.expect(Boolean(d.authorizationHint)).to.eql(true); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "标品试算",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/insure/quote",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"productCode\": \"{{medCode}}\",\n  \"terminal\": \"APP\",\n  \"insuredAge\": 30,\n  \"hasSocialSecurity\": true,\n  \"coverageAmount\": 1000000,\n  \"idCard\": \"11010519491231002X\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 成功并返回统一响应\", () => { pm.response.to.have.status(200); pm.expect(pm.response.json().code).to.eql(0); });",
+              "const d = pm.response.json().data;",
+              "pm.test(\"标品保费\", () => { pm.expect(d.finalPremium).to.eql(220); pm.expect(d.appliedHooks).to.eql([]); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "特品试算",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/insure/quote",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"productCode\": \"{{accCode}}\",\n  \"terminal\": \"H5\",\n  \"insuredAge\": 8,\n  \"coverageAmount\": 200000,\n  \"extFields\": {\n    \"occupationClass\": 1,\n    \"familyCount\": 2\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 成功并返回统一响应\", () => { pm.response.to.have.status(200); pm.expect(pm.response.json().code).to.eql(0); });",
+              "const d = pm.response.json().data;",
+              "pm.test(\"家庭单优惠\", () => { pm.expect(d.rawPremium).to.eql(100); pm.expect(d.finalPremium).to.eql(90); pm.expect(d.discounts[0].amount).to.eql(10); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "模拟银行签约",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/pay/bank/bind",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"userId\": \"{{user}}\",\n  \"bankCode\": \"TEST_BANK\",\n  \"cardNo\": \"6222020200000012345\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 成功并返回统一响应\", () => { pm.response.to.have.status(200); pm.expect(pm.response.json().code).to.eql(0); });",
+              "const d = pm.response.json().data;",
+              "pm.test(\"协议与掩码\", () => { pm.expect(d.agreementNo).to.be.a(\"string\").and.not.empty; pm.expect(d.cardNoMask).not.to.eql(\"6222020200000012345\"); });",
+              "pm.collectionVariables.set(\"agreement\",d.agreementNo);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "银行投保核保",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/insure/orders",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"productCode\": \"{{medCode}}\",\n  \"terminal\": \"APP\",\n  \"insuredAge\": 30,\n  \"hasSocialSecurity\": true,\n  \"coverageAmount\": 1000000,\n  \"idCard\": \"11010519491231002X\",\n  \"insuredName\": \"演示投保人\",\n  \"userId\": \"{{user}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 成功并返回统一响应\", () => { pm.response.to.have.status(200); pm.expect(pm.response.json().code).to.eql(0); });",
+              "const d = pm.response.json().data;",
+              "pm.test(\"核保通过、保费由后端重算\", () => { pm.expect(d.orderStatus).to.eql(\"WAIT_PAY\"); pm.expect(d.premium).to.eql(220); pm.expect(d.underwriteNo).to.be.a(\"string\").and.not.empty; });",
+              "pm.collectionVariables.set(\"orderNo\",d.orderNo);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "银行统一支付",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/pay/unified",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"bizOrderNo\": \"{{orderNo}}\",\n  \"channelCode\": \"BANK_BIND_PAY\",\n  \"agreementNo\": \"{{agreement}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 成功并返回统一响应\", () => { pm.response.to.have.status(200); pm.expect(pm.response.json().code).to.eql(0); });",
+              "const d = pm.response.json().data;",
+              "pm.test(\"支付流水\", () => { pm.expect(d.channelCode).to.eql(\"BANK_BIND_PAY\"); pm.expect(d.amount).to.eql(220); pm.expect(d.payNo).to.be.a(\"string\").and.not.empty; });",
+              "pm.collectionVariables.set(\"payNo\",d.payNo);",
+              "pm.collectionVariables.set(\"pollCount\",0);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "银行等待保单",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/insure/orders/{{orderNo}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 成功并返回统一响应\", () => { pm.response.to.have.status(200); pm.expect(pm.response.json().code).to.eql(0); });",
+              "const d = pm.response.json().data;",
+              "let count=Number(pm.collectionVariables.get(\"pollCount\"))+1; pm.collectionVariables.set(\"pollCount\",count);",
+              "if(d.orderStatus!==\"ISSUED\" && count<35){pm.execution.setNextRequest(pm.info.requestName);} else {",
+              "pm.test(\"成功支付并签发唯一保单\", () => { pm.expect(d.orderStatus).to.eql(\"ISSUED\"); pm.expect(d.payStatus).to.eql(\"SUCCESS\"); pm.expect(d.policyNo).to.match(/^POL_/);  });",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "银行审计",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/pay/orders/{{orderNo}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 成功并返回统一响应\", () => { pm.response.to.have.status(200); pm.expect(pm.response.json().code).to.eql(0); });",
+              "const d = pm.response.json().data;",
+              "const records=d.callbacks;",
+              "pm.test(\"验签审计和重复记录准确\", () => { pm.expect(d.payStatus).to.eql(\"SUCCESS\"); pm.expect(records.filter(x=>x.verifyStatus===\"PASS\" && x.handleStatus===\"SUCCESS\")).to.have.lengthOf(1); pm.expect(records.filter(x=>x.handleStatus===\"DUPLICATE\")).to.have.lengthOf(0); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "DUPLICATE_CALLBACK 模式",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{mockUrl}}/mock/admin/fault-mode",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"mode\": \"DUPLICATE_CALLBACK\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"网关模式已切换\", () => { pm.response.to.have.status(200); pm.expect(pm.response.json().mode).to.eql(\"DUPLICATE_CALLBACK\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "京东投保核保",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/insure/orders",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"productCode\": \"{{accCode}}\",\n  \"terminal\": \"H5\",\n  \"insuredAge\": 8,\n  \"coverageAmount\": 200000,\n  \"extFields\": {\n    \"occupationClass\": 1,\n    \"familyCount\": 2\n  },\n  \"insuredName\": \"演示投保人\",\n  \"userId\": \"{{user}}\",\n  \"idCard\": \"11010519491231002X\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 成功并返回统一响应\", () => { pm.response.to.have.status(200); pm.expect(pm.response.json().code).to.eql(0); });",
+              "const d = pm.response.json().data;",
+              "pm.test(\"核保通过、保费由后端重算\", () => { pm.expect(d.orderStatus).to.eql(\"WAIT_PAY\"); pm.expect(d.premium).to.eql(90); pm.expect(d.underwriteNo).to.be.a(\"string\").and.not.empty; });",
+              "pm.collectionVariables.set(\"orderNo\",d.orderNo);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "京东统一支付",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/pay/unified",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"bizOrderNo\": \"{{orderNo}}\",\n  \"channelCode\": \"JD_PAY\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 成功并返回统一响应\", () => { pm.response.to.have.status(200); pm.expect(pm.response.json().code).to.eql(0); });",
+              "const d = pm.response.json().data;",
+              "pm.test(\"支付流水\", () => { pm.expect(d.channelCode).to.eql(\"JD_PAY\"); pm.expect(d.amount).to.eql(90); pm.expect(d.payNo).to.be.a(\"string\").and.not.empty; });",
+              "pm.collectionVariables.set(\"payNo\",d.payNo);",
+              "pm.collectionVariables.set(\"pollCount\",0);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "重复点击京东支付",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/pay/unified",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"bizOrderNo\": \"{{orderNo}}\",\n  \"channelCode\": \"JD_PAY\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 成功并返回统一响应\", () => { pm.response.to.have.status(200); pm.expect(pm.response.json().code).to.eql(0); });",
+              "const d = pm.response.json().data;",
+              "pm.test(\"复用同一流水\", () => { pm.expect(d.payNo).to.eql(pm.collectionVariables.get(\"payNo\")); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "京东等待保单",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/insure/orders/{{orderNo}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 成功并返回统一响应\", () => { pm.response.to.have.status(200); pm.expect(pm.response.json().code).to.eql(0); });",
+              "const d = pm.response.json().data;",
+              "let count=Number(pm.collectionVariables.get(\"pollCount\"))+1; pm.collectionVariables.set(\"pollCount\",count);",
+              "if(d.orderStatus!==\"ISSUED\" && count<35){pm.execution.setNextRequest(pm.info.requestName);} else {",
+              "pm.test(\"成功支付并签发唯一保单\", () => { pm.expect(d.orderStatus).to.eql(\"ISSUED\"); pm.expect(d.payStatus).to.eql(\"SUCCESS\"); pm.expect(d.policyNo).to.match(/^POL_/);  });",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "京东审计",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/pay/orders/{{orderNo}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 成功并返回统一响应\", () => { pm.response.to.have.status(200); pm.expect(pm.response.json().code).to.eql(0); });",
+              "const d = pm.response.json().data;",
+              "const records=d.callbacks;",
+              "let count=Number(pm.collectionVariables.get(\"pollCount\"))+1; pm.collectionVariables.set(\"pollCount\",count);",
+              "if((records.length<5 || records.some(x=>x.handleStatus==='ERROR')) && count<45){pm.execution.setNextRequest(pm.info.requestName);} else {",
+              "pm.test(\"验签审计和重复记录准确\", () => { pm.expect(d.payStatus).to.eql(\"SUCCESS\"); pm.expect(records.filter(x=>x.verifyStatus===\"PASS\" && x.handleStatus===\"SUCCESS\")).to.have.lengthOf(1); pm.expect(records.filter(x=>x.handleStatus===\"DUPLICATE\")).to.have.lengthOf(4); });",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "无效签名回调",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/pay/callback/JD_PAY",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"pay_no\": \"{{payNo}}\",\n  \"channel_trade_no\": \"INVALID_DEMO\",\n  \"amount_fen\": 9000,\n  \"trade_status\": \"TRADE_SUCCESS\",\n  \"sign\": \"invalid-demo-signature\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"签名错误被拒绝\", () => { pm.response.to.have.status(400); pm.expect(pm.response.json().code).to.eql(40003); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "拒绝结果已审计",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/pay/orders/{{orderNo}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 成功并返回统一响应\", () => { pm.response.to.have.status(200); pm.expect(pm.response.json().code).to.eql(0); });",
+              "const d = pm.response.json().data;",
+              "pm.test(\"已支付订单保持成功并留存失败审计\", () => { pm.expect(d.payStatus).to.eql(\"SUCCESS\"); pm.expect(d.callbacks.some(x=>x.verifyStatus===\"FAIL\" && x.handleStatus===\"ERROR\")).to.eql(true); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "恢复 NORMAL",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{mockUrl}}/mock/admin/fault-mode",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"mode\": \"NORMAL\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"网关模式已切换\", () => { pm.response.to.have.status(200); pm.expect(pm.response.json().mode).to.eql(\"NORMAL\"); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

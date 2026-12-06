@@ -1,0 +1,58 @@
+.quote-product { display: flex; align-items: center; gap: 14px; min-height: 89px; margin-bottom: 17px; padding: 16px 21px; color: #eff5e9; border-radius: 11px; background: linear-gradient(108deg,#194a3b,#335d44) }
+.quote-product-icon { display: grid; place-items: center; color: #d9e9a5; background: #487052; width: 45px; height: 45px; border: 1px solid #749073; border-radius: 12px; flex-shrink: 0 }
+.quote-product>div { min-width: 0 }
+.quote-product h2 { font-size: 20px; line-height: 1.45; overflow-wrap: anywhere }
+.quote-product code { font-size: 11px; color: #c7d8c6; overflow-wrap: anywhere; letter-spacing: .05em }
+.terminal-switch { margin-left: auto; display: flex; align-items: center; gap: 6px; font-size: 12px; white-space: nowrap }
+.terminal-switch select { font: 12px var(--mono); color: #203e2c; border: 1px solid #dbe4cf; border-radius: 5px; padding: 6px; background: #f3f6eb }
+.quote-grid { display: grid; grid-template-columns: minmax(0,1.4fr) minmax(260px,1fr); gap: 16px; align-items: start }
+.quote-input .notice { margin: 15px 18px }
+.quote-note { margin: 15px 18px; font-size: 13px; line-height: 1.6; color: #51664c; padding: 9px 12px; border-radius: 5px; background: #f1f5e8 }
+.quote-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px 15px; padding: 18px }
+.quote-fields .form-label { font-size: 12px; align-content: start; min-width: 0; overflow-wrap: anywhere }
+.quote-fields .form-label i { font-style: normal; color: #a55539 }
+.quote-fields .form-label select, .quote-fields .form-label input { min-width: 0; height: 40px }
+.form-rules { margin: 2px 18px 18px; padding: 11px 13px; border-radius: 6px; color: #5d6d62; background: #f6f8f3; border: 1px solid #e6ebdf; font-size: 12px }
+.form-rules summary { cursor: pointer; color: #455f4b }
+.form-rules summary:focus-visible { outline: 2px solid #b98942; outline-offset: 3px }
+.form-rules h4, .quote-audit h4 { font-size: 12px; margin: 14px 0 7px; font-weight: 580 }
+.quote-tags { display: flex; gap: 5px; flex-wrap: wrap }
+.quote-tags code { padding: 2px 5px; border-radius: 4px; background: #eef3eb; border: 1px solid #dbe3d7; color: #42614b; font-size: 10px; line-height: 1.6; overflow-wrap: anywhere }
+.quote-muted { font-size: 12px; color: #647268 }
+.quote-action { display: flex; align-items: center; justify-content: flex-end; padding: 13px 18px; border-top: 1px solid var(--line) }
+.quote-action .button { padding-inline: 18px }
+.quote-empty { display: flex; flex-direction: column; align-items: center; gap: 9px; padding: 44px 19px; text-align: center; color: #52685a }
+.quote-empty>span { display: grid; place-items: center; width: 50px; height: 50px; border-radius: 14px; background: #edf3e4; color: #57774e }
+.quote-empty strong { color: #304d38; font-size: 15px; margin-top: 2px }
+.quote-empty p { color: #67786c; line-height: 1.7; font-size: 12px }
+.quote-total { display: grid; gap: 4px; background: #edf3e5; padding: 17px 19px; color: #305c39 }
+.quote-total span, .quote-total small { font-size: 12px }
+.quote-total strong { font-size: clamp(27px,3vw,39px); letter-spacing: -.035em; overflow-wrap: anywhere; font-weight: 650; font-variant-numeric: tabular-nums }
+.quote-total small { font: 11px var(--mono); color: #64755e }
+.quote-lines { padding: 13px 18px; display: grid; gap: 9px }
+.quote-lines>div { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 12px; color: #617065 }
+.quote-lines b { color: #2f4938; font-family: var(--mono); overflow-wrap: anywhere; text-align: end }
+.discount-line small { display: block; font: 10px/1.8 var(--mono); color: #62775e; overflow-wrap: anywhere }
+.quote-warning { color: #8a602d; font-size: 12px; line-height: 1.6 }
+.quote-audit { padding: 0 18px 16px; border-top: 1px solid var(--line) }
+.quote-audit h4 { display: flex; align-items: center; gap: 6px }
+.quote-trace { border-top: 1px solid var(--line); display: flex; align-items: center; flex-wrap: wrap; gap: 5px; padding: 11px 18px; font-size: 10px; color: #66756a }
+.quote-trace code { overflow-wrap: anywhere }
+@media(max-width:1040px) {
+  .quote-grid { grid-template-columns: minmax(0,1.15fr) minmax(220px,1fr) }
+  .quote-fields { grid-template-columns: minmax(0,1fr) }
+}
+@media(max-width:800px) {
+  .quote-grid { grid-template-columns: minmax(0,1fr) }
+  .quote-fields { grid-template-columns: repeat(2,minmax(0,1fr)) }
+}
+@media(max-width:530px) {
+  .quote-product { flex-wrap: wrap; padding: 13px; gap: 10px }
+  .quote-product-icon { width: 35px; height: 35px; border-radius: 8px }
+  .quote-product h2 { font-size: 17px }
+  .terminal-switch svg, .terminal-switch span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+  .quote-fields { padding: 14px; gap: 13px 9px }
+  .quote-product>div { max-width: calc(100% - 120px) }
+  .form-rules { margin-inline: 14px }
+}
+@media(max-width:360px) { .quote-fields { grid-template-columns: 1fr } }

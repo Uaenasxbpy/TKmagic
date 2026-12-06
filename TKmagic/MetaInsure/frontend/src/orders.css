@@ -1,0 +1,16 @@
+.order-search { display:flex; align-items:flex-end; gap:10px; margin:0 0 18px }
+.order-search label { width:min(480px,70%) }
+.order-fields { display:grid; gap:12px; padding:18px }
+.order-fields .notice, .order-audit p { margin:0 }
+.order-refresh { margin-left:auto }
+.order-summary { display:grid; gap:6px; background:#edf3e5; color:#325e3b; padding:18px }
+.order-summary strong { font-size:21px }
+.order-summary code { font-size:12px; overflow-wrap:anywhere }
+.order-data { display:grid; grid-template-columns:auto minmax(0,1fr); gap:12px; margin:0; padding:18px; font-size:13px }
+.order-data dt { color:#647269 }
+.order-data dd { margin:0; overflow-wrap:anywhere; text-align:right }
+.bind-fields { padding:12px; background:#f4f7ef; border:1px solid #dfe6d8; border-radius:6px; display:grid; gap:10px }
+.order-audit { padding:12px 18px; border-top:1px solid var(--line); font-size:12px; color:var(--muted) }
+.order-audit h4 { margin:0 0 6px; color:var(--ink) }
+.order-audit>div { display:grid; gap:2px; padding:5px 0; overflow-wrap:anywhere }
+.order-audit code { font-size:10px }

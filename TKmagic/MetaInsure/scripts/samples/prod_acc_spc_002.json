@@ -1,0 +1,209 @@
+{
+  "productCode": "PROD_ACC_SPC_002",
+  "productName": "特品综合意外险",
+  "version": 1,
+  "uiFields": [
+    {
+      "fieldKey": "insuredAge",
+      "label": "被保险人周岁",
+      "componentType": "NUMBER",
+      "required": true,
+      "terminals": [
+        "APP",
+        "H5",
+        "MINI_APP",
+        "WECHAT_OFFICIAL"
+      ]
+    },
+    {
+      "fieldKey": "coverageAmount",
+      "label": "意外身故保额（元）",
+      "componentType": "NUMBER",
+      "required": true,
+      "terminals": [
+        "APP",
+        "H5",
+        "MINI_APP",
+        "WECHAT_OFFICIAL"
+      ]
+    },
+    {
+      "fieldKey": "occupationClass",
+      "label": "职业类别",
+      "componentType": "SELECT",
+      "required": true,
+      "terminals": [
+        "APP",
+        "H5",
+        "MINI_APP",
+        "WECHAT_OFFICIAL"
+      ],
+      "options": [
+        {
+          "value": 1,
+          "label": "1 类职业"
+        },
+        {
+          "value": 2,
+          "label": "2 类职业"
+        },
+        {
+          "value": 3,
+          "label": "3 类职业"
+        },
+        {
+          "value": 4,
+          "label": "4 类职业"
+        },
+        {
+          "value": 5,
+          "label": "5 类职业"
+        },
+        {
+          "value": 6,
+          "label": "6 类职业"
+        }
+      ]
+    },
+    {
+      "fieldKey": "familyCount",
+      "label": "家庭投保人数",
+      "componentType": "NUMBER",
+      "required": false,
+      "terminals": [
+        "APP",
+        "H5",
+        "MINI_APP",
+        "WECHAT_OFFICIAL"
+      ]
+    },
+    {
+      "fieldKey": "deliveryEmail",
+      "label": "电子保单接收邮箱",
+      "componentType": "INPUT",
+      "required": false,
+      "terminals": [
+        "APP",
+        "H5"
+      ]
+    }
+  ],
+  "validators": [
+    {
+      "fieldKey": "insuredAge",
+      "ruleType": "REQUIRED",
+      "params": {},
+      "errorMsg": "请填写被保险人周岁"
+    },
+    {
+      "fieldKey": "insuredAge",
+      "ruleType": "RANGE",
+      "params": {
+        "min": 0,
+        "max": 65
+      },
+      "errorMsg": "被保险人年龄须为 0 至 65 周岁"
+    },
+    {
+      "fieldKey": "occupationClass",
+      "ruleType": "REQUIRED",
+      "params": {},
+      "errorMsg": "请选择职业类别"
+    },
+    {
+      "fieldKey": "occupationClass",
+      "ruleType": "RANGE",
+      "params": {
+        "min": 1,
+        "max": 6
+      },
+      "errorMsg": "职业类别须为 1 至 6 类"
+    },
+    {
+      "fieldKey": "coverageAmount",
+      "ruleType": "REQUIRED",
+      "params": {},
+      "errorMsg": "请填写意外身故保额"
+    },
+    {
+      "fieldKey": "coverageAmount",
+      "ruleType": "RANGE",
+      "params": {
+        "min": 10000,
+        "max": 3000000
+      },
+      "errorMsg": "意外身故保额须为 1 万至 300 万元"
+    }
+  ],
+  "rateConfig": {
+    "baseFactorTable": {
+      "tableCode": "RATE_TABLE_ACC_2025",
+      "factorField": "occupationClass",
+      "bands": [
+        {
+          "min": 1,
+          "max": 1,
+          "key": "JOB_CLASS_1"
+        },
+        {
+          "min": 2,
+          "max": 2,
+          "key": "JOB_CLASS_2"
+        },
+        {
+          "min": 3,
+          "max": 3,
+          "key": "JOB_CLASS_3"
+        },
+        {
+          "min": 4,
+          "max": 4,
+          "key": "JOB_CLASS_4"
+        },
+        {
+          "min": 5,
+          "max": 5,
+          "key": "JOB_CLASS_5"
+        },
+        {
+          "min": 6,
+          "max": 6,
+          "key": "JOB_CLASS_6"
+        }
+      ]
+    },
+    "formula": "baseRate * (coverageAmount / 100000)",
+    "defaultRate": 50
+  },
+  "downstreamMapping": {
+    "UNDERWRITING": {
+      "insuredAge": "insured_age",
+      "occupationClass": "occupation_class"
+    },
+    "POLICY": {
+      "coverageAmount": "accident_sum_insured"
+    },
+    "underwriteSystem": {
+      "insuredAge": "insured_age",
+      "occupationClass": "occupation_class",
+      "orderNo": "application_ref",
+      "productCode": "plan_code",
+      "coverageAmount": "sum_assured",
+      "premium": "quoted_premium",
+      "insuredName": "applicant_name"
+    },
+    "policySystem": {
+      "coverageAmount": "accident_sum_insured",
+      "orderNo": "application_ref",
+      "underwriteNo": "approval_ref",
+      "productCode": "plan_code",
+      "premium": "collected_premium",
+      "insuredName": "insured_name"
+    }
+  },
+  "customExtHooks": [
+    "HIGH_RISK_JOB_CHECK",
+    "MINOR_AMOUNT_LIMIT",
+    "FAMILY_DISCOUNT_EXT"
+  ]
+}

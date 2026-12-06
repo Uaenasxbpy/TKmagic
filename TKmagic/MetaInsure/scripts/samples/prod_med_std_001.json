@@ -1,0 +1,190 @@
+{
+  "productCode": "PROD_MED_STD_001",
+  "productName": "标品百万医疗险",
+  "version": 1,
+  "uiFields": [
+    {
+      "fieldKey": "insuredAge",
+      "label": "被保险人周岁",
+      "componentType": "NUMBER",
+      "required": true,
+      "terminals": [
+        "APP",
+        "H5",
+        "MINI_APP",
+        "WECHAT_OFFICIAL"
+      ]
+    },
+    {
+      "fieldKey": "idCard",
+      "label": "被保险人身份证号",
+      "componentType": "INPUT",
+      "required": true,
+      "terminals": [
+        "APP",
+        "H5",
+        "MINI_APP",
+        "WECHAT_OFFICIAL"
+      ]
+    },
+    {
+      "fieldKey": "coverageAmount",
+      "label": "保障额度（元）",
+      "componentType": "SELECT",
+      "required": true,
+      "terminals": [
+        "APP",
+        "H5",
+        "MINI_APP",
+        "WECHAT_OFFICIAL"
+      ],
+      "options": [
+        {
+          "value": 1000000,
+          "label": "100 万元"
+        },
+        {
+          "value": 2000000,
+          "label": "200 万元"
+        },
+        {
+          "value": 3000000,
+          "label": "300 万元"
+        }
+      ]
+    },
+    {
+      "fieldKey": "hasSocialSecurity",
+      "label": "是否参加基本医保",
+      "componentType": "SELECT",
+      "required": true,
+      "terminals": [
+        "APP",
+        "H5",
+        "MINI_APP",
+        "WECHAT_OFFICIAL"
+      ],
+      "options": [
+        {
+          "value": true,
+          "label": "有社保"
+        },
+        {
+          "value": false,
+          "label": "无社保"
+        }
+      ]
+    },
+    {
+      "fieldKey": "deliveryEmail",
+      "label": "电子保单接收邮箱",
+      "componentType": "INPUT",
+      "required": false,
+      "terminals": [
+        "APP",
+        "H5"
+      ]
+    }
+  ],
+  "validators": [
+    {
+      "fieldKey": "insuredAge",
+      "ruleType": "REQUIRED",
+      "params": {},
+      "errorMsg": "请填写被保险人周岁"
+    },
+    {
+      "fieldKey": "insuredAge",
+      "ruleType": "RANGE",
+      "params": {
+        "min": 0,
+        "max": 60
+      },
+      "errorMsg": "被保险人年龄须为 0 至 60 周岁"
+    },
+    {
+      "fieldKey": "idCard",
+      "ruleType": "REQUIRED",
+      "params": {},
+      "errorMsg": "请填写被保险人身份证号"
+    },
+    {
+      "fieldKey": "idCard",
+      "ruleType": "ID_CARD_FORMAT",
+      "params": {},
+      "errorMsg": "请输入有效的 18 位身份证号"
+    },
+    {
+      "fieldKey": "coverageAmount",
+      "ruleType": "ENUM_IN",
+      "params": {
+        "allowed": [
+          1000000,
+          2000000,
+          3000000
+        ]
+      },
+      "errorMsg": "保障额度须为 100 万、200 万或 300 万元"
+    },
+    {
+      "fieldKey": "hasSocialSecurity",
+      "ruleType": "REQUIRED",
+      "params": {},
+      "errorMsg": "请选择是否参加基本医保"
+    }
+  ],
+  "rateConfig": {
+    "baseFactorTable": {
+      "tableCode": "RATE_TABLE_MED_2025",
+      "factorField": "insuredAge",
+      "bands": [
+        {
+          "min": 0,
+          "max": 17,
+          "key": "AGE_0_17"
+        },
+        {
+          "min": 18,
+          "max": 40,
+          "key": "AGE_18_40"
+        },
+        {
+          "min": 41,
+          "max": 60,
+          "key": "AGE_41_60"
+        }
+      ]
+    },
+    "formula": "baseRate * (hasSocialSecurity ? 1.0 : 1.8) * (coverageAmount / 1000000)",
+    "defaultRate": 220
+  },
+  "downstreamMapping": {
+    "UNDERWRITING": {
+      "insuredAge": "insured_age",
+      "idCard": "id_card",
+      "hasSocialSecurity": "basic_medical_insurance"
+    },
+    "POLICY": {
+      "coverageAmount": "sum_insured"
+    },
+    "underwriteSystem": {
+      "insuredAge": "insured_age",
+      "idCard": "id_card",
+      "hasSocialSecurity": "basic_medical_insurance",
+      "orderNo": "application_ref",
+      "productCode": "plan_code",
+      "coverageAmount": "sum_assured",
+      "premium": "quoted_premium",
+      "insuredName": "applicant_name"
+    },
+    "policySystem": {
+      "coverageAmount": "sum_insured",
+      "orderNo": "application_ref",
+      "underwriteNo": "approval_ref",
+      "productCode": "plan_code",
+      "premium": "collected_premium",
+      "insuredName": "insured_name"
+    }
+  },
+  "customExtHooks": []
+}
