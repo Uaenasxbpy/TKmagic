@@ -1,9 +1,9 @@
-**/frontend/node_modules/
-**/frontend/dist/
-**/frontend/*.tsbuildinfo
+apps/metainsure-web/node_modules/
+apps/metainsure-web/dist/
+apps/metainsure-web/*.tsbuildinfo
 **/target/
 .env
 *.log
 .idea/
-**/ci-regression-tests/reports/
+tests/regression/reports/
 __pycache__/

@@ -1,0 +1,9 @@
+spring:
+  datasource:
+    url: ${MYSQL_URL:jdbc:mysql://mysql:3306/insure_platform?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false}
+  data:
+    redis:
+      host: ${REDIS_HOST:redis}
+
+downstream:
+  base-url: ${DOWNSTREAM_BASE_URL:${MOCK_BASE_URL:http://metainsure-mock:8081}}

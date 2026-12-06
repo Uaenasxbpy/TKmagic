@@ -1,3 +1,99 @@
-name: metainsure-phase3
-include:
-  - MetaInsure/docker-compose.yml
+name: metainsure
+services:
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: insure_platform
+      MYSQL_USER: insure_app
+      MYSQL_PASSWORD: ${INSURE_DB_PASSWORD:-insure_local}
+      MYSQL_ROOT_PASSWORD: ${INSURE_DB_ROOT_PASSWORD:-insure_root_local}
+      TZ: Asia/Shanghai
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./deploy/mysql/01-product-config.sql:/docker-entrypoint-initdb.d/01-product-config.sql:ro
+      - ./deploy/mysql/02-rate-factors.sql:/docker-entrypoint-initdb.d/02-rate-factors.sql:ro
+      - ./deploy/mysql/03-orders-payments.sql:/docker-entrypoint-initdb.d/03-orders-payments.sql:ro
+      - ./deploy/mysql/04-mock-database.sql:/docker-entrypoint-initdb.d/04-mock-database.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_PASSWORD\" mysql --protocol=tcp -h 127.0.0.1 -u \"$$MYSQL_USER\" \"$$MYSQL_DATABASE\" -e 'SELECT id FROM t_product_config LIMIT 0; SELECT id FROM t_rate_factor LIMIT 0; SELECT id FROM t_insure_order LIMIT 0; USE insure_mock;'"]
+      interval: 5s
+      timeout: 4s
+      retries: 45
+      start_period: 3m
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+
+  metainsure-mock:
+    build:
+      context: .
+      dockerfile: deploy/docker/backend.Dockerfile
+      target: mock
+    ports:
+      - "${MOCK_PORT:-8081}:8081"
+    environment:
+      CALLBACK_BASE_URL: http://metainsure-app:8080
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/insure_mock?characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false
+      SPRING_DATASOURCE_USERNAME: insure_app
+      SPRING_DATASOURCE_PASSWORD: ${INSURE_DB_PASSWORD:-insure_local}
+    depends_on:
+      mysql:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8081/actuator/health"]
+      interval: 5s
+      timeout: 4s
+      retries: 24
+      start_period: 25s
+
+  metainsure-app:
+    build:
+      context: .
+      dockerfile: deploy/docker/backend.Dockerfile
+      target: app
+    ports:
+      - "${API_PORT:-8080}:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/insure_platform?characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false
+      SPRING_DATASOURCE_USERNAME: insure_app
+      SPRING_DATASOURCE_PASSWORD: ${INSURE_DB_PASSWORD:-insure_local}
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: 6379
+      DOWNSTREAM_BASE_URL: http://metainsure-mock:8081
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      metainsure-mock:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/actuator/health"]
+      interval: 5s
+      timeout: 4s
+      retries: 24
+      start_period: 25s
+
+  metainsure-web:
+    build:
+      context: ./apps/metainsure-web
+      dockerfile: Dockerfile
+    ports:
+      - "${WEB_PORT:-3000}:80"
+    depends_on:
+      metainsure-app:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
+      interval: 10s
+      timeout: 4s
+      retries: 6
+
+volumes:
+  mysql-data:

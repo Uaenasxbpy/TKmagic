@@ -1,3 +1,0 @@
-name: insure-product-platform
-include:
-  - insure-product-platform/docker-compose.yml

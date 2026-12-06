@@ -1,0 +1,23 @@
+server:
+  port: 8081
+spring:
+  application:
+    name: metainsure-mock
+  datasource:
+    url: ${MYSQL_URL:jdbc:mysql://127.0.0.1:3306/insure_mock?serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false}
+    username: ${MYSQL_USER:insure}
+    password: ${MYSQL_PASSWORD:insure}
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:mock-schema.sql
+callback:
+  base-url: ${CALLBACK_BASE_URL:http://127.0.0.1:8080}
+logging:
+  pattern:
+    level: "%5p [%X{traceId}]"
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
